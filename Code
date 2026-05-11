@@ -61,3 +61,5 @@ pwd = input("Password: ")
 score, tier, bar, fb = check_strength(pwd)
 print(f"\n[{bar}] {score}% | {tier}")
 if fb: print("⚠️  " + " • ".join(fb))
+
+# Note this is done by AI prompting
