@@ -1,0 +1,63 @@
+import re
+
+# ── DATASETS (replace with file loads in production) ──
+COMMON_PW = {"password", "123456", "qwerty", "abc123", "letmein", "admin", "welcome"}
+COMMON_NAMES = {"john", "mary", "james", "patricia", "robert", "jennifer", "michael", "linda", "david", "elizabeth", "carlos", "maria", "lucas", "sofia", "matteo", "giulia", "louis", "emma", "freja", "noah"}
+
+MULTI_LANG = {
+    "french":     {"amour", "soleil", "maison", "fleur", "monde", "nuage", "etoile", "foret"},
+    "italian":    {"amore", "sole", "casa", "fiore", "mondo", "nuvola", "stella", "foresta"},
+    "spanish":    {"amor", "sol", "casa", "flor", "mundo", "nube", "estrella", "bosque"},
+    "portuguese": {"amor", "sol", "casa", "flor", "mundo", "nuvem", "estrela", "floresta"},
+    "danish":     {"kaerlighed", "sol", "hus", "blomst", "verden", "sky", "stjerne", "skov"}
+}
+
+# Filter: only a-z, min 4 chars to reduce false positives
+def build_dict(*sources):
+    words = set()
+    for src in sources:
+        if isinstance(src, dict):
+            src = {w for group in src.values() for w in group}
+        for w in src:
+            if re.fullmatch(r"[a-zA-Z]{4,}", w):
+                words.add(w.lower())
+    return words
+
+DICT_WORDS = build_dict(MULTI_LANG, COMMON_NAMES)
+
+# ── CHECKER ──
+def check_strength(pwd: str):
+    score, feedback = 0, []
+    pwd_low = pwd.lower()
+
+    if len(pwd) > 6: score += 20
+    else: feedback.append("Length ≤6")
+
+    checks = {
+        "uppercase": bool(re.search(r"[A-Z]", pwd)),
+        "number":    bool(re.search(r"\d", pwd)),
+        "special":   bool(re.search(r"[^a-zA-Z0-9\s]", pwd))
+    }
+    for k, v in checks.items():
+        score += 15 if v else 0
+        if not v: feedback.append(f"Missing {k}")
+
+    if pwd_low in COMMON_PW:
+        score -= 30; feedback.append("Common/brute-force password")
+
+    hits = [w for w in DICT_WORDS if w in pwd_low]
+    if hits:
+        score -= 20; feedback.append(f"Dict/name match ({', '.join(hits[:3])})")
+
+    score += min(20, max(0, (len(pwd) - 6) * 2))
+    score = max(0, min(100, score))
+
+    bar = "█" * int(score / 5) + "░" * (20 - int(score / 5))
+    tier = "Weak" if score < 40 else "Medium" if score < 70 else "Strong"
+    return score, tier, bar, feedback
+
+# ── RUN ──
+pwd = input("Password: ")
+score, tier, bar, fb = check_strength(pwd)
+print(f"\n[{bar}] {score}% | {tier}")
+if fb: print("⚠️  " + " • ".join(fb))
