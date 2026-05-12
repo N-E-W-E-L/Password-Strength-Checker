@@ -1,16 +1,16 @@
 import re
 
 # ── DATASETS (replace with file loads in production) ──
-COMMON_PW = {"password", "123456", "qwerty", "abc123", "letmein", "admin", "welcome"}
-COMMON_NAMES = {"john", "mary", "james", "patricia", "robert", "jennifer", "michael", "linda", "david", "elizabeth", "carlos", "maria", "lucas", "sofia", "matteo", "giulia", "louis", "emma", "freja", "noah"}
+COMMON_PW = {"password", "123456", "qwerty", "abc123", "letmein", "admin", "welcome"} # You don't want brute forced passwords
+COMMON_NAMES = {"john", "mary", "james", "patricia", "robert", "jennifer", "michael", "linda", "david", "elizabeth", "carlos", "maria", "lucas", "sofia", "matteo", "giulia", "louis", "emma", "freja", "noah"} # Never use your names
 
-MULTI_LANG = {
-    "french":     {"amour", "soleil", "maison", "fleur", "monde", "nuage", "etoile", "foret"},
+MULTI_LANG = { 
+    "french":     {"amour", "soleil", "maison", "fleur", "monde", "nuage", "etoile", "foret"}, 
     "italian":    {"amore", "sole", "casa", "fiore", "mondo", "nuvola", "stella", "foresta"},
     "spanish":    {"amor", "sol", "casa", "flor", "mundo", "nube", "estrella", "bosque"},
     "portuguese": {"amor", "sol", "casa", "flor", "mundo", "nuvem", "estrela", "floresta"},
     "danish":     {"kaerlighed", "sol", "hus", "blomst", "verden", "sky", "stjerne", "skov"}
-}
+} # You can expand this library up to how many ever words you want.. so it's stronger detector
 
 # Filter: only a-z, min 4 chars to reduce false positives
 def build_dict(*sources):
